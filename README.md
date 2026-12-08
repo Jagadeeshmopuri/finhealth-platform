@@ -8,3 +8,24 @@ A production-grade multi-tier microservice architecture demonstrating stateful K
 - **Observability (`k8s/servicemonitor.yaml`):** Instrumented with `/metrics` scraped by `kube-prometheus-stack` and visualized in Grafana.
 - **GitOps Delivery (`gitops/argocd-app.yaml`):** Declarative continuous deployment and self-healing managed by **ArgoCD**.
 - **Multi-Environment IaC & DevSecOps (`terraform/`, `.github/workflows/`):** Reusable Terraform modules (`dev` & `prod` with remote state locking) and automated **Trivy** CVE/IaC security gates.
+
+## Quick Start (Local Kubernetes)
+
+1. **Build the API Image:**
+   ```bash
+   docker build -t finhealth-api:v1 ./api
+   ```
+2. **Deploy Data & Application Layers:**
+   ```bash
+   kubectl apply -f k8s/data-layer.yaml
+   kubectl apply -f k8s/api-layer.yaml
+   kubectl apply -f k8s/network-policies.yaml
+   ```
+3. **Sync via ArgoCD (GitOps):**
+   ```bash
+   kubectl apply -f gitops/argocd-app.yaml
+   ```
+4. **Teardown Local Resources:**
+   ```bash
+   kubectl delete ns finhealth-prod monitoring ingress-nginx argocd
+   ```
